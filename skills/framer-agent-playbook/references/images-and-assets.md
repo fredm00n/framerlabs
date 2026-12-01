@@ -3,6 +3,14 @@
 - **Upload a local file with a base64 data URL.** `framer.uploadImage({ image:
   "data:image/png;base64,…", name, altText })` works for PNG and SVG and returns `{ url }` on
   `framerusercontent.com`.
+- **Upload a cut-out as a full-colour PNG, never as WebP or a pre-quantised PNG.** The image
+  host serves AVIF or WebP to a browser whose `Accept` lists them (`vary: Accept`) and the
+  uploaded format to the rest, but it never converts a WebP upload back: an `Accept` without
+  `image/webp` still gets `image/webp`, so Safari before macOS 11 (no WebP) shows nothing. A PNG
+  upload is re-encoded too: a full-colour 800x908 cut-out came back as a 256-colour PNG (about
+  225 KB) for old browsers and as WebP or AVIF (109 and 72 KB) for the rest. A PNG already cut to
+  256 colours with pngquant was quantised again, to 112 colours, and looked blotchy in dark
+  gradients. Upload lossless at about the largest size the image shows at (2026-12-01).
 - **Upload a video with a Node `Buffer`.** `framer.uploadFile({ file: { bytes:
   fs.readFileSync(path), mimeType: "video/mp4" }, name })` works. A data URL, a `Uint8Array` built
   in the script and `Uint8Array.from(buf)` all fail the type check, because the sandbox's

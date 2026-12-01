@@ -45,6 +45,9 @@ Workarounds and tricks for Framer.
 
 ## Changelog
 
+**2026-12-01**
+- framer-agent-playbook skill: Framer never converts a WebP upload back for browsers without WebP, so a WebP image is blank in Safari before macOS 11. Upload images with transparency as lossless PNG: Framer makes the small PNG, WebP and AVIF itself, and a pre-shrunk PNG loses quality twice.
+
 **2026-11-27**
 - framer-agent-playbook skill: a list opened with Load More stays open after a refresh, and a small head snippet closes it again. Why some pages answer with an empty shell right after a publish, and how to warm them. A text link's underline cut off at the foot of a section. Also new traps on breakpoints, text effects, borders, forms and editing code files through the connector.
 - framer-code-components-overrides skill: on iPhone, a swipe that starts on a link of an open menu opens the link, with an override that stops it. Also: classes a script sets vanish when React rewrites `className`, and a component with no height in the server's HTML makes a refresh land too low.
