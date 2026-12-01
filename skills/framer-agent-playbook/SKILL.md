@@ -5,7 +5,7 @@ user-invocable: true
 license: MIT
 metadata:
   author: fredm00n
-  version: 1.5.1
+  version: 1.5.2
 ---
 
 # Framer Agent playbook
