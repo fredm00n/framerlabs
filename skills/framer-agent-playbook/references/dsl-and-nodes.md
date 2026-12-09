@@ -1,7 +1,12 @@
 # DSL and node attributes
 
-- **Rotation is `rotation="-35deg"`.** `rotate="-35deg"` is ignored and the call still reports
-  "Commands applied cleanly". A rotated, clipped frame with a counter-rotated pattern inside gives a
+Most findings here were made through the CLI's DSL. `SET <id> a="b"` reads as `tree.patch(id, { a:
+"b" })` through the connector, with the same attribute names ([`connector.md`](connector.md) §
+Reading the older findings). Lines re-tested through the connector say so.
+
+- **Rotation is `rotation="-35deg"`.** Through the CLI, `rotate="-35deg"` was ignored and the call
+  still reported "Commands applied cleanly"; the connector rejects `rotate` and lists it in `errors`
+  (2026-12-09). A rotated, clipped frame with a counter-rotated pattern inside gives a
   diagonal cut (2026-10-06).
 - **Changing `width` on an absolute layer in a breakpoint can re-pin it.** A right-pinned wall got
   `left="0px"` in the Tablet replica when only its width was set. Set `left="null" right="0px"`
@@ -27,7 +32,8 @@
 - **`framer.setAttributes(id, {...})` reaches raw node properties the DSL does not expose**, notably
   `locked` (`constraintsLocked` is a different, positional thing) plus anything else
   `framer.getNode(id)` returns. Try it whenever a property looks missing.
-- **A rejected attribute fails the whole `SET`**, not just that attribute. `fontName="null"` or
+- **Through the CLI, a rejected attribute fails the whole `SET`**, not just that attribute. Through
+  the connector each key applies on its own, and only the rejected ones are listed (2026-12-09). `fontName="null"` or
   `fontSize="null"` on a text node with a preset is rejected ("Inline styles are ignored while a text
   style preset is set"), and a `textStylePreset` in the same `SET` is dropped with it.
 - **Event handlers:**
@@ -50,14 +56,19 @@
   - Auto-advancing loop: `SET <variant> onAppear.0.action="SET_VARIANT"
     onAppear.0.controls.variant="<next>" onAppear.0.delay="6s"` on each variant, the last pointing
     back to the first. A variant without `onAppear` stops the loop (2026-10-05).
-- **Any `hoverEffect.*` silently adds `scale: 1.1`.** It is invisible in the response and shows only
-  in a serialize. Pass `hoverEffect.scale="1"` on every hover (2026-09-17).
+- **Through the CLI, any `hoverEffect.*` silently added `scale: 1.1`.** It was invisible in the
+  response and showed only in a serialize, so pass `hoverEffect.scale="1"` on every hover there
+  (2026-09-17). Through the connector, `{ "hoverEffect.opacity": 0.5 }` alone left `scale: 1`
+  (2026-12-09); read the effect back either way.
 - **`appearEffect` with `trigger="onInView"` replays by default.** Elements fade out when scrolled
   past and fade in again on the way back. Set `appearEffect.replay="false"` on every one and add no
   `exit` state (`onMount` effects run once anyway, and `replay` on them only raises a warning) (2026-09-22).
+  Still true through the connector, where `exit` also defaults to a copy of `enter` (2026-12-09).
 - **`aspectRatio` needs a pixel `height` next to it**, even when the width drives the result.
   `width="100%" height="504px" aspectRatio="2.2222"` renders at the ratio; without the height the
-  command is refused, and `width="1fr" height="auto" aspectRatio="1"` is refused too.
+  command is refused, and `width="1fr" height="auto" aspectRatio="1"` is refused too. The connector
+  refuses it the same way: "Expected width and height not to use auto or fit-image sizing"
+  (2026-12-09).
 - **`height="1fr"` on a `RichTextNode` collapses it** to one line and the text spills over its
   siblings. To push a card footer down, group the text in its own stack above the footer and set
   `stackDistribution="space-between"` on the card. No spacer layer (2026-10-04).

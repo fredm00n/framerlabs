@@ -16,13 +16,17 @@
   the template needs its own binding, with its own variant names (2026-10-13).
 - **A layout template breakpoint needs a fixed height.** `height="auto"` is refused ("Layout template
   breakpoints require a fixed pixel height"); the pages' own breakpoints take `auto` (2026-10-13).
-- **`DEL <pageId>` does not delete a page.** `applyChanges` returns clean diagnostics and the page is
-  still there. Pages come out only with **`framer.removeNodes([id])`**. `DEL` does work on ordinary
-  nodes, so the failure is easy to miss in a mixed batch (2026-08-24).
+- **Through the CLI, `DEL <pageId>` does not delete a page.** `applyChanges` returns clean
+  diagnostics and the page is still there. Pages come out only with **`framer.removeNodes([id])`**.
+  `DEL` does work on ordinary nodes, so the failure is easy to miss in a mixed batch (2026-08-24).
+  Through the connector, `tree.remove(pageId)` removed a page (2026-12-09). Read the sitemap back
+  either way.
 - **The home page's path is immutable.** `SET <rootPageId> path="/x"` and
   `framer.setAttributes(id, { path })` both report success and change nothing (or error with "Cannot
-  apply path to home pages"). There is no API for "make this other page the home page"; it is a UI
-  action. Build new content inside the existing root page, or ask the user to reassign the home page.
+  apply path to home pages"). The CLI has no call for "make this other page the home page". The
+  connector has one, `tree.changeHomePage({ newPage, oldHomePagePath })`, which moves the old home
+  page to a new path and keeps links and redirects on their pages (connector docs, 2026-12-09;
+  not tested here).
 - **A `+WebPageNode` with a taken `path`** still creates the page, under an auto path (`/page`), with
   all its children. Repair with `SET <page> path=…` instead of rebuilding.
 - **An anchor link points at the node, not the `elementId` string.** Moving an `elementId` from a
@@ -71,5 +75,6 @@
   then set the menu and footer links (2026-10-14).
 - **Smooth anchor scrolling is `link.smoothScroll="true"`** on each frame that carries a link, every
   variant included. With Lenis on the page, the jump to an anchor such as `/#plugins` eases over about 0.4s (2026-10-08).
-- **The site language has no API.** `framer.getDefaultLocale()` reports `en-US` while the published
-  `<html>` has no `lang`; set it in Site Settings (2026-10-08).
+- **The site language had no CLI call.** `framer.getDefaultLocale()` reports `en-US` while the
+  published `<html>` has no `lang`; set it in Site Settings (2026-10-08). The connector exposes
+  `tree.root.baseLocale`; whether it sets `lang` is not tested.

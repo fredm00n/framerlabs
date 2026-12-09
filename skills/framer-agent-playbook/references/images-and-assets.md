@@ -1,5 +1,10 @@
 # Images and assets
 
+- **Through the connector, place an image from a URL.** `await tree.assetReference(url)` turns a
+  public URL, or a small `data:image/…;base64,…` URL, into an asset reference for `fill` or a CMS
+  image field. A program cannot read local files: upload a larger local file with the
+  `create_upload_url` tool and pass the URL it gives ([`connector.md`](connector.md) § Programs).
+  The CLI-era upload notes below use `framer.uploadImage` and `framer.uploadFile`.
 - **Upload a local file with a base64 data URL.** `framer.uploadImage({ image:
   "data:image/png;base64,…", name, altText })` works for PNG and SVG and returns `{ url }` on
   `framerusercontent.com`.
@@ -15,7 +20,7 @@
   fs.readFileSync(path), mimeType: "video/mp4" }, name })` works. A data URL, a `Uint8Array` built
   in the script and `Uint8Array.from(buf)` all fail the type check, because the sandbox's
   `Uint8Array` comes from another realm; the `Buffer` returned by `fs` passes (2026-10-05). Read the files from `os.tmpdir()`, see
-  [Running exec scripts](exec-scripts.md).
+  [`cli-bridge.md`](cli-bridge.md) § Running exec scripts.
 - **A full-screen component in a `FixedOverlayNode` covers the backdrop, so "click outside to
   close" stops working.** Let clicks through instead: `pointerEvents="none"` on the instance and on
   every layer inside it that fills empty space, `pointerEvents="auto"` on the buttons and on whatever must stay clickable. A code

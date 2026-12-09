@@ -1,18 +1,20 @@
 ---
 name: framer-agent-playbook
-description: Load before the first Framer agent call. Use as soon as a session is about to connect to, read, edit, build or publish a Framer project through Framer Agent, Framer's agent bridge - any `npx @framer/agent` command (formerly framer-dalton), `framer.*` calls in an exec script, a `framer-api` script or Val Town val, a Framer API key (fr_...), or Framer's own `framer` skill. Covers pages, content and CMS edits, text and colour styles, components and variants, breakpoints, forms, images, publishing and clean-up, and working safely in a live production site. Holds the deletes and overwrites that cannot be undone, a build checklist, and the DSL and API traps found on real builds that Framer's own skill leaves out, filed by topic.
+description: Load before the first Framer agent call. Use as soon as a session is about to connect to, read, edit, build or publish a Framer project through an AI agent - the Framer MCP connector (`open_project`, `read_docs`, `exec` with the `api` global, `api.tree`, Framer's hosted MCP at mcp.framer.com) or the older `npx @framer/agent` CLI bridge (formerly framer-dalton, `framer.*` calls in an exec script, a `framer-api` script or Val Town val, a Framer API key fr_..., Framer's generated `framer` skill). Works with any agent or MCP client. Covers pages, content and CMS edits, text and colour styles, components and variants, breakpoints, forms, images, publishing and clean-up, and working safely in a live production site. Holds the deletes and overwrites that cannot be undone, a build checklist, and the API traps found on real builds that Framer's own docs leave out, filed by topic.
 user-invocable: true
 license: MIT
 metadata:
   author: fredm00n
-  version: 1.5.2
+  version: 1.6.0
 ---
 
 # Framer Agent playbook
 
-Framer's official `framer` skill teaches the DSL and the API. This skill holds what it leaves out:
-what broke on real builds, what lies to you, and what can never be taken back. Every finding keeps
-the date it was found, so a stale one can be re-checked.
+Framer's own docs teach the API: the Framer MCP connector serves them through `read_docs`, and the
+older CLI generates a `framer` skill. This skill holds what they leave out: what broke on real
+builds, what lies to you, and what can never be taken back. It works with any agent that can reach
+Framer. Every finding keeps the date it was found, so a stale one can be re-checked, and most say
+whether they were found through the connector or the CLI.
 
 Read it **before** the first call, not after the first error. Your user's instructions always win
 over the defaults here.
@@ -67,11 +69,14 @@ If something does:
    you were asked, on the branch you were given and confirmed by reading it back; keep tests and
    experiments out of the live file; leave shared components and styles alone; hide instead of
    delete; merge or publish only when the user asks. A sandbox or a fresh build can skip this step.
-2. **Connect** with `npx @framer/agent@latest setup`, then `project auth` (once per project per
-   machine) and `session new`. Load Framer's `framer` skill only after `setup`. Then read the
-   generated `~/.claude/skills/framer/projects/<projectId>/index.md`, follow its task map, and read
-   `project-inventory.md` before using any id or name. Details and the session traps (stalls, relay
-   death, several agents on one session): [`references/setup-and-sessions.md`](references/setup-and-sessions.md).
+2. **Connect through the Framer connector (Framer MCP)**, Framer's recommended route. Add its
+   server (`https://mcp.framer.com/mcp`) to your client and sign in, then call `open_project` once
+   per project and reuse its session. Follow the instructions it returns, read `context.md` and the
+   docs its README maps to your task, and read the project's own skills before the first write. The
+   CLI bridge (`npx @framer/agent`) still works and still covers some workflows, localization
+   among them; use it only when the connector cannot do the job. Details, traps and the old CLI
+   traps re-tested through the connector: [`references/connector.md`](references/connector.md).
+   The CLI: [`references/cli-bridge.md`](references/cli-bridge.md).
 3. **Build it natively.** Layers, variants, effects and CMS bindings first; a code component or
    override only for what those cannot express (WebGL, canvas, third-party SDKs, browser APIs). An
    accordion, tabs, a slider, a pricing toggle or a modal are native: the site owner can edit them
@@ -84,48 +89,54 @@ If something does:
 
 ## What cannot be undone
 
-- **There is no undo, history or restore** anywhere in the API or the CLI. Whatever you delete or
-  overwrite, assume it is gone.
-- **Deleting a collection list page also deletes its CMS detail page**, while `getParent()` reports
-  both as having no parent. Serialize everything adjacent first, name the collateral to the user,
-  and confirm every delete. Approval of a cleanup plan is not approval of its collateral.
-- **Removal calls lie in both directions.** `DEL <pageId>` reports success and leaves the page;
-  only `framer.removeNodes([id])` removes a page. `removeNodes` in turn returns without removing
-  component variants, variables and some form nodes, which need `DEL`. Read the parent back after
-  every removal.
-- **`collection.addItems([{ id, fieldData }])` replaces every field it names, wholesale.** No merge,
-  no version history. Never use a live item as a test fixture. If one is clobbered, the last
-  published deployment still serves the old content: rebuild from its HTML before publishing again.
+- **There is no undo, history or restore** anywhere in the API, through the connector or the CLI.
+  Whatever you delete or overwrite, assume it is gone. Before risky work on a file that matters,
+  duplicate it with the connector's `create_project` and the project's id.
+- **Deleting a page or a collection can take, or break, another page.** Through the CLI, deleting a
+  collection list page also deleted its CMS detail page, while `getParent()` reported both as
+  having no parent. Through the connector, removing a collection left its detail page behind,
+  pointing at nothing. Serialize everything adjacent first, name the collateral to the user, and
+  confirm every delete. Approval of a cleanup plan is not approval of its collateral.
+- **Read the parent back after every removal.** CLI removal calls reported success and left pages,
+  variants, variables and form selects in place. Through the connector, a variable is not a node:
+  remove it by patching its entry in `variables` to `null`.
+- **A CMS write replaces what it names.** Through the CLI, `collection.addItems([{ id, fieldData }])`
+  replaced every field it named, wholesale. Never use a live item as a test fixture. If one is
+  clobbered, the last published deployment still serves the old content: rebuild from its HTML
+  before publishing again.
 
 Full detail: [`references/destructive-operations.md`](references/destructive-operations.md).
 
 ## The traps that cost the most
 
-- **Send one `MOVE` or `SET` per `applyChanges` call** and read the node back. Several in one call
-  can report "applied cleanly" and run only the first.
-- **`res.errors` is an object keyed by message**, not an array. Test `Object.keys(res.errors).length`;
-  `errors.length` is undefined and hides every failure. A rejected attribute fails the whole `SET`.
-- **A temporary id stays reserved for the whole exec session**, and one reused or shared between
-  builders silently writes onto the wrong node. Fresh prefixes per call and per builder.
-- **`applyChanges` can time out while the write lands.** Re-read before re-applying.
+- **Check `errors` after every program, and read the nodes back.** The connector applies each key
+  of a `patch` or `insert` on its own and lists the rejected ones in `output.tree.errors`, an object
+  keyed by message: test `Object.keys(errors).length`. A throw or a timeout does not roll back the
+  writes before it, so re-read before re-running.
+- **Confirm the branch before the first write and after every program** with
+  `tree.getActiveBranch()`. An edit can open a branch by itself, or stay on main when you expected
+  a branch.
 - **A text style preset blocks inline type**, and the preset decides the published tag (`h1` or `p`).
-- **Any `hoverEffect.*` adds `scale: 1.1`**: pass `hoverEffect.scale="1"`. **`onInView` appear
-  effects replay by default**: set `appearEffect.replay="false"` when an effect should play once.
+- **`onInView` appear effects replay by default**: set `appearEffect.replay` to `false` when an
+  effect should play once. Read a hover effect back after writing it: through the CLI, any
+  `hoverEffect.*` added `scale: 1.1`.
 - **The three breakpoint killers**, invisible until a narrow width: a `1fr` or `%` child inside an
   `auto` parent (one character per line), inline `fontSize` (ignores presets), and fixed `height`,
   `minHeight` or `height: 1fr` (dead space once a grid drops to one column).
 - **`getRect`, canvas screenshots and lint spacing warnings lie.** Verify on the published page,
   in a real browser.
-- **`publish` can be blocked** by the agent's own permission checks, even a preview publish. Publish
-  from the editor or an interactive session, and only when the user asks.
+- **Publish and merge only when the user asks.** `api.publishing.status()` names the target first:
+  on a branch, `publish()` updates only its preview. Through the CLI, `publish` could be blocked by
+  the agent's own permission checks; publish from the editor then.
 
 ## Where to look, by task
 
 | About to... | Read |
 |---|---|
-| Connect, reconnect, run several agents, understand what the bridge can't do | [`setup-and-sessions.md`](references/setup-and-sessions.md) |
-| Write or run an exec script, read `applyChanges` results, use temp ids | [`exec-scripts.md`](references/exec-scripts.md) |
-| Set node attributes, effects, event handlers, variants, sticky, rotation, aria | [`dsl-and-nodes.md`](references/dsl-and-nodes.md) |
+| Connect through Framer MCP, run programs, read results, handle branches, publish, back up a project | [`connector.md`](references/connector.md) |
+| Read an older finding written in the CLI's DSL | [`connector.md`](references/connector.md) § Reading the older findings |
+| Use the `@framer/agent` CLI: setup, sessions, relay death, exec scripts, `applyChanges`, temp ids | [`cli-bridge.md`](references/cli-bridge.md) |
+| Set node properties, effects, event handlers, variants, sticky, rotation, aria | [`dsl-and-nodes.md`](references/dsl-and-nodes.md) |
 | Create or merge text styles, pick fonts, check variation axes | [`text-styles-and-fonts.md`](references/text-styles-and-fonts.md) |
 | File components, styles, colours and code into folders in the Assets panel | [`assets-panel.md`](references/assets-panel.md) |
 | Add tablet and phone, fix a layout that breaks narrow, or a published page stuck on the wrong breakpoint after a resize | [`breakpoints.md`](references/breakpoints.md) |
@@ -141,9 +152,10 @@ Full detail: [`references/destructive-operations.md`](references/destructive-ope
 | Work in a live production site | [`live-files.md`](references/live-files.md) |
 | Check a build is finished | [`build-checklist.md`](references/build-checklist.md) |
 
-Before declaring something impossible, grep every file in the generated `prompt/` folder,
-`core-examples.md` above all: the grammar line in `updating-the-project.md` has left out
-whole features before, event handlers until 0.0.46.
+Before declaring something impossible, read the connector's docs: the README's reference map,
+`references/script/node-properties` for every property and its values, and the project's skills
+in `context.md`. Through the CLI, grep every file in the generated `prompt/` folder,
+`core-examples.md` above all: its grammar line has left out whole features before.
 
 ## Adding what you learn
 
