@@ -1,6 +1,11 @@
 # Verification: what lies to you
 
-- **Screenshots come back as `image_url`**, a `data:` URL or an https URL. Screenshotting a
+- **Take screenshots in a program.** Through the connector, `tree.screenshot(nodeId)` returns an
+  image URL in the result and `api.screenshot(url)` captures a published page; open either with
+  `view_image` or your client's image tool. A URL is not a review until you have looked at it.
+  `tree.screenshot` renders only top-level variants, so gesture variants never show (connector docs,
+  2026-12-09).
+- **Through the CLI, screenshots come back as `image_url`**, a `data:` URL or an https URL. Screenshotting a
   `ComponentNode` fails with "viewport must be positive, got 0x0"; target a variant id. A breakpoint
   id returns the whole page at that width, which is the quickest responsive check (2026-09-22).
 - **`getRect` returns the editor placeholder for unmeasured nodes**, `(-100,-100,200,200)` and
@@ -13,10 +18,10 @@
   read its pixel height, then slice with `clip` (2026-07-31).
 - **"Siblings too close" warnings on a breakpoint's direct children are stale.** Headless sessions
   report negative spacings of −200 to −700 from the same placeholder rects. Trust the screenshot.
-- **In an exec script, `framer.screenshot(nodeId, { format, quality, scale, clip })` takes `scale` from 0.5, 1, 1.5,
+- **In a CLI exec script, `framer.screenshot(nodeId, { format, quality, scale, clip })` takes `scale` from 0.5, 1, 1.5,
   2, 3 and 4 only**; 0.55 or 0.8 throws. It returns `{ data: Buffer }`: write it to disk and read
   the file. It is `framer.screenshot`, not `framer.agent.screenshot` (2026-07-31).
-- **A fresh screenshot URL does not mean a fresh render.** The `readProject` screenshot query returns a new URL on every
+- **A fresh screenshot URL does not mean a fresh render.** The CLI's `readProject` screenshot query returns a new URL on every
   call, even when nothing re-rendered. Identical file sizes across captures mean the change did not
   render; compare bytes before trusting a "no change" result (2026-08-07).
 - **Canvas screenshots leave video blank.** Check video on the published site, or in its DOM (the
@@ -37,7 +42,7 @@
   that skips `RenderTarget.canvas` and hides a layer at scroll 0 hides it in the screenshot too,
   while scroll effects stay at their static values. To see what such a layer holds, save its
   `codeOverride`, `SET <id> codeOverride="null"`, screenshot, and set it back (2026-10-06).
-- **Reads that look complete and are not.** Found auditing a large client file (2026-10-06).
+- **Reads that look complete and are not.** Found through the CLI auditing a large client file (2026-10-06).
   `getNodesOfTypes` ignores `pagePath` and returns matches from the whole project, so filter by
   `$scopeId` (the page or component id). Hidden layers carry `visible: "false"` as a string, so a
   `=== false` check misses all of them. One component variable with an empty name makes `serialize` on that component, and

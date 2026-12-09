@@ -39,8 +39,10 @@
 - **A preset blocks inline type.** `+RichTextNode … textStylePreset="X" fontSize="14px"` (or
   `fontWeight`) errors with "Inline styles are ignored while a text style preset is set". Inline
   `textColor` and `textAlignment` are accepted, so colour overrides on dark sections need no extra
-  preset. To override type per node, detach first with `SET id textStylePreset="null";`, then a
-  **second** `SET` with the inline styles.
+  preset. To override type per node through the CLI, detach first with `SET id
+  textStylePreset="null";`, then a **second** `SET` with the inline styles. Through the connector,
+  `tree.patch(id, { textStylePreset: null, fontSize: "40px" })` does both in one patch, and removing
+  the preset copies its styles onto the node (2026-12-09).
 - **Auto-fit type (`fontSize="auto-fit(100%)"`) refuses a text style preset**, on the node and next
   to one. A wordmark that must fill its width is a component holding one inline-styled text layer,
   so its font still changes in one place (2026-10-15).
@@ -100,12 +102,16 @@ Google Fonts. Verified 2026-08-01: **Framer's `Archivo` exposes only `wght` (100
 even though Google's Archivo has a width axis. A design built on wide Archivo renders silently at
 default width in Framer; nothing errors, it just comes out narrow.
 
-Check first, with `name` for a specific family:
+Check first. Through the connector, `await api.fonts.get("Archivo")` returns the family's weights,
+styles, variation axes and OpenType features, or `null`; `api.fonts.list()` returns the catalog to
+filter in the program. Through the CLI, use `font-search` with `name`:
 
 ```js
 await framer.agent.readProject([{ type: "font-search", name: "Archivo" }], { pagePath: "/" })
 // → { name, weights, styles, category, variationAxes: [{tag,minValue,maxValue,defaultValue}], openTypeFeatures }
 ```
+
+The next two bullets were found through the CLI's `font-search`.
 
 - **`{ query: "..." }` returns `[]` for a bare family name**, including fonts that definitely
   exist. An empty result is not proof of absence. `name` also returns `[]` for
@@ -120,7 +126,7 @@ await framer.agent.readProject([{ type: "font-search", name: "Archivo" }], { pag
   Georama (62.5–150), Saira (50–125), Science Gothic (50–200), Google Sans Flex and Roboto Flex
   (25–151). `Archivo Narrow` and `Archivo Black` are separate families, not axis positions.
 
-`framer.getFonts()` returns all ~9,500 individual cuts with a `selector` like `GF;Mona Sans-700`
+Through the CLI, `framer.getFonts()` returns all ~9,500 individual cuts with a `selector` like `GF;Mona Sans-700`
 (`GF` = Google Fonts, `FS` = Framer's own). It confirms a family exists and which cuts ship, but it
 does **not** report variation axes. Only `font-search` does.
 

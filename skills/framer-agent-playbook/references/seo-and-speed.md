@@ -86,8 +86,10 @@ instructions differ, follow the user.
   built-in Google Analytics field in site settings is a separate route and not covered here
   (2026-10-12).
 - **Framer's own analytics, for the agent.** When the user asks for traffic figures,
-  `framer.agent.queryAnalytics({ query, from, to })` takes SQL over Framer's visit events; read the
-  guide with `framer.agent.readProject([{ type: "implementation-guide-from-index", name: "Analytics" }])`.
+  through the connector `api.analytics.query(sql, { from, to })` takes SQL over Framer's visit
+  events; read the `Analytics` guide (`read_docs` with `guides/Analytics/part-1.md`) first. Through
+  the CLI the call is `framer.agent.queryAnalytics({ query, from, to })`, and the guide comes from
+  `framer.agent.readProject([{ type: "implementation-guide-from-index", name: "Analytics" }])`.
   Filter on the live hostname: `*.framer.app` preview hosts carry your own checks (2026-10-12).
 
 ## Measuring speed, only when the user asks

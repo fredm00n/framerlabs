@@ -7,7 +7,7 @@ Agent skills that teach AI coding agents how to build Framer sites, components a
 | Skill | Description |
 |-------|-------------|
 | [framer-code-components-overrides](framer-code-components-overrides/) | Code Components, Code Overrides, property controls, WebGL shaders, and common patterns |
-| [framer-agent-playbook](framer-agent-playbook/) | Building and editing Framer sites through Framer Agent — what can't be undone, DSL and API traps, breakpoints, CMS, forms, and working safely in live client sites |
+| [framer-agent-playbook](framer-agent-playbook/) | Building and editing Framer sites through an AI agent, on Framer MCP or the older CLI — what can't be undone, API traps, breakpoints, CMS, forms, and working safely in live client sites |
 | [framer-plugins](framer-plugins/) | Framer Plugin SDK — plugin modes, canvas insertion + code files, CMS/ManagedCollection sync, permissions, licensing, Marketplace submission |
 
 ## Installation
@@ -121,12 +121,13 @@ framer-plugins/
 
 ## framer-agent-playbook
 
-Edit and build Framer sites through Framer Agent (`npx @framer/agent`). It sits next to Framer's own `framer` skill, which teaches the DSL and the API, and holds what that skill leaves out: what broke on real builds, what reports success and does nothing, and what can never be taken back. Every finding carries the date it was found.
+Edit and build Framer sites through an AI agent, on the Framer MCP connector (Framer's recommended route) or the older `npx @framer/agent` CLI. It works with any agent or MCP client. It sits next to Framer's own docs, which teach the API, and holds what they leave out: what broke on real builds, what reports success and does nothing, and what can never be taken back. Every finding carries the date it was found.
 
 **Topics covered:**
-- Before the first call: connecting, sessions, several agents on one project, auto-branching, and what the bridge cannot do
+- Before the first call: connecting through Framer MCP, sessions, programs and their results, branches, publishing, backups, and what the connector cannot do; the CLI bridge as a fallback, with its own traps
+- CLI-era traps re-tested through the connector, and a table that reads the older DSL findings as connector calls
 - What cannot be undone: deletes and overwrites with no history, a collection page that takes its CMS detail page with it, removal calls that report success and remove nothing, `addItems` replacing whole CMS items
-- Exec scripts and the DSL: one change per `applyChanges`, reading errors correctly, temporary ids, effects, event handlers, variants, sticky, rotation, accessibility
+- Node properties: reading errors correctly, effects, event handlers, variants, sticky, rotation, accessibility
 - Text styles and fonts, components and code files, CMS collections and bindings, forms and webhooks, images, SVG and video, pages, links and SEO
 - Breakpoints: building tablet and phone, and the three layout traps that only show at narrow widths
 - Rebuilding an HTML reference on the canvas, and which reads, measurements and screenshots to trust
@@ -139,8 +140,8 @@ Edit and build Framer sites through Framer Agent (`npx @framer/agent`). It sits 
 framer-agent-playbook/
 ├── SKILL.md
 └── references/
-    ├── setup-and-sessions.md
-    ├── exec-scripts.md
+    ├── connector.md
+    ├── cli-bridge.md
     ├── dsl-and-nodes.md
     ├── text-styles-and-fonts.md
     ├── breakpoints.md

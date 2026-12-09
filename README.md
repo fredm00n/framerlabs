@@ -11,7 +11,7 @@ Agent skills that teach AI coding agents how to build Framer sites, components a
 | Skill | Description |
 |-------|-------------|
 | [framer-code-components-overrides](skills/framer-code-components-overrides/) | Code Components, Code Overrides, property controls, WebGL shaders, and common patterns |
-| [framer-agent-playbook](skills/framer-agent-playbook/) | Building and editing Framer sites through Framer Agent — what can't be undone, DSL and API traps, breakpoints, CMS, forms, and working safely in live client sites |
+| [framer-agent-playbook](skills/framer-agent-playbook/) | Building and editing Framer sites through an AI agent, on Framer MCP or the older CLI — what can't be undone, API traps, breakpoints, CMS, forms, and working safely in live client sites |
 | [framer-plugins](skills/framer-plugins/) | Framer Plugin SDK — plugin modes, canvas insertion + code files, CMS/ManagedCollection sync, permissions, licensing, Marketplace submission |
 
 ### Contributing
@@ -44,6 +44,9 @@ Workarounds and tricks for Framer.
 | [Overlay deep link from URL](hacks/Overlay%20deep%20link%20from%20URL.md) | Open a Framer overlay from a URL parameter via React fiber traversal |
 
 ## Changelog
+
+**2026-12-09**
+- framer-agent-playbook skill 1.6.0: written for Framer MCP, Framer's hosted connector, which works with any MCP client and needs no API key. A new connector reference covers sessions, programs and their results, branches, publishing and duplicating a project as a backup. The `@framer/agent` CLI notes move to one fallback reference, since Framer still supports the CLI and sends localization to it. Eleven CLI-era traps were re-tested through the connector: some are gone (the hover scale, ignored attributes, one move per call), some still hold (appear effects replay, aspect ratio needs a fixed size), and removing a collection now leaves its detail page behind.
 
 **2026-12-01**
 - framer-agent-playbook skill: Framer never converts a WebP upload back for browsers without WebP, so a WebP image is blank in Safari before macOS 11. Upload images with transparency as lossless PNG: Framer makes the small PNG, WebP and AVIF itself, and a pre-shrunk PNG loses quality twice.

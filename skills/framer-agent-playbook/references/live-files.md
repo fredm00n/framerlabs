@@ -1,8 +1,8 @@
 # Live production sites
 
 A live Framer project is the file a real domain serves, often one the site owner's team and their
-own agents also edit. A mistake there reaches the public site or wipes someone else's work, and the
-`@framer/agent` API has no undo. These are the habits that kept client builds safe (2026-09 to
+own agents also edit. A mistake there reaches the public site or wipes someone else's work, and
+Framer's API has no undo, through the connector or the CLI. These are the habits that kept client builds safe (2026-09 to
 2026-10). They are defaults: the user's own instructions win, and where the project's own notes are
 stricter, follow those.
 
@@ -13,7 +13,10 @@ it. A personal sandbox or a fresh build is not live.
 
 - **Get the task, the page and the branch from the user in words.** Write only where you were
   asked; every other page stays as it is. Approval of a plan is not approval of its collateral.
-- **The API key stays in the session.** Never in a repo, memory, docs or a commit.
+- **Make a backup copy first** when the user agrees: through the connector, `create_project` with
+  the project's id or remix link ([`connector.md`](connector.md) § Backups and undo).
+- **A Framer API key, when the CLI needs one, stays in the session.** Never in a repo, memory, docs
+  or a commit. The connector signs in through OAuth and needs none.
 - **Read the project before writing anything:** the pages you will touch, the components, text
   styles, colour tokens and CMS collections they use, and where else each one appears.
 - **No tests or experiments in a live file** (2026-09-29). A probe, a trial write, or a check of
@@ -23,21 +26,23 @@ it. A personal sandbox or a fresh build is not live.
 
 ## Branches
 
-- **Work on the branch the user named, not on main.** A new `session new` attaches to main. In
-  every session and every script, switch to the task branch and confirm it with
-  `framer.agent.getActiveBranch()` before the first write, then read back a node that exists only on
+- **Work on the branch the user named, not on main.** A new session opens main unless you pass
+  the branch (`open_project` with `branch`, or `tree.switchBranch(id)`). In every session, confirm
+  it with `tree.getActiveBranch()` before the first write, then read back a node that exists only on
   that branch. If the branch cannot be confirmed, do not write.
-- **Check the output of every write for `[FRAMER_BRANCH_CHANGE]`.** On a client build (2026-10-07)
-  an agent write made while confirmed on the task branch opened a new sub-branch instead. Tell the
-  user which branch the edit landed on; a parent cannot merge to main while a sub-branch is open.
+- **Check every write for a branch change**: `branchChange` in a connector result,
+  `[FRAMER_BRANCH_CHANGE]` in CLI output, and `tree.getActiveBranch()` after the program. On a
+  client build (2026-10-07) a write made while confirmed on the task branch opened a new sub-branch
+  instead. Tell the user which branch the edit landed on; a parent cannot merge to main while a
+  sub-branch is open.
 - **Merge or publish only when the user asks**, even though the API allows both. Publishing is
   whole-site: it replaces everything the domain serves, including drafts other people have open,
   such as an unfinished blog post.
 - **Leave project-wide settings alone:** branching mode, locales, domains, the plan, plugins. A
   file where the owner's own agent also works may need to stay on `Manual` branching (2026-09-21).
 
-Branch mechanics and their traps are in [`setup-and-sessions.md`](setup-and-sessions.md) § How the
-bridge talks to Framer.
+Branch mechanics and their traps are in [`connector.md`](connector.md) § Branches, and for the CLI
+in [`cli-bridge.md`](cli-bridge.md) § How the bridge talks to Framer.
 
 ## While building
 

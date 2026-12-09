@@ -69,7 +69,9 @@
 - **`DEL <collectionNodeId>` deletes a collection and its items** (2026-10-06: gone from
   `getCollections()` and `getNodesOfTypes` afterwards). Older notes said the API could not; it can
   now, and there is no undo. Free a plan's collection slot this way only on the user's word. See
-  [Destructive operations](destructive-operations.md).
+  [Destructive operations](destructive-operations.md). Through the connector, `tree.remove` on a
+  collection removed it and its items and left its detail page behind, still pointing at the
+  removed collection (2026-12-09).
 - **Filter a collection list in the DSL.** On an option field:
   `collectionList.filters.0.transforms.0.name="equals"` with `value="<option name>"`. Six lists on
   one CMS, one per fundamental, each filtered by an option field, kept every row client-editable (2026-09-27).
@@ -106,9 +108,10 @@
   `DEL <variableId>`, then read both components back (2026-10-03).
 - **A text layer with a link variable gets a hand cursor even when the link is empty.** Keep a
   plain component without the link and a separate clickable one (2026-10-03).
-- **New collection fields default to `required: true`.** `+Variable`, `+FileVariable` and
-  `+OptionVariable` in a `CollectionNode` all came back required; an optional field needs a second
-  `SET <fieldId> required="false"` (2026-10-06).
+- **Through the CLI, new collection fields default to `required: true`.** `+Variable`, `+FileVariable`
+  and `+OptionVariable` in a `CollectionNode` all came back required; an optional field needs a
+  second `SET <fieldId> required="false"` (2026-10-06). Through the connector, fields made with
+  `tree.var` carried no `required` (2026-12-09).
 - **A video with a URL fallback from the CMS:** give the collection a `+FileVariable` (`allowedFileTypes`
   `[".mp4",".webm"]`) and a string `Video URL`, bind the `Video` component's `$control__file` and
   `$control__uRL` to them, and compute `$control__source` from the file:
