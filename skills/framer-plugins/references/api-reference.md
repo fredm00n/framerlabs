@@ -135,6 +135,16 @@ the old one. Copy attributes, not `getRect()` pixels: verbatim copy preserves
 percentage/fill sizing and stays correct inside stacks (pins are inert there — the
 sibling index IS the position).
 
+**Localization reads (5.2.0, Dec 2026):** `framer.listLocalizationGroups({ includeComponents?: boolean })`
+is stable and returns an `AsyncIterable<LocalizationGroup>`, one group at a time.
+`getLocalizationGroups({ type?, groupIds?, includeComponents? })` takes the same option. With
+`includeComponents: true`, a component inside CMS formatted text comes back as
+`<framer-component data-id="…"></framer-component>`; keep that element in the translation.
+`setLocalizationData()` returns `valuesBySource.warnings` with `"missingComponents"` when a
+translation leaves one out.
+
+**Web pages (5.1.0):** `webPage.setAttributes({ draft })` drafts or undrafts a page; `webPage.draft` reads it.
+
 **Minor additions (v4, Jun 2026):** `framer.getLocalizationGroups()` gained an optional filter;
 new frame/text link attributes `linkSmoothScroll`, `linkTrackingId`, `linkRelValues`,
 `linkPreserveParams`; responsive image controls can now be set on Component instances.

@@ -69,7 +69,7 @@ interface ManagedCollectionFieldInput {
     cases?: { id: string; name: string }[]  // Required for "enum"
     collectionId?: string                   // Required for "collectionReference" / "multiCollectionReference"
     allowedFileTypes?: string[]             // Optional for "file"
-    fields?: ManagedCollectionFieldInput[]  // Required for "array" (gallery sub-fields)
+    fields?: ManagedCollectionFieldInput[]  // Required for "array": nested fields, each with a stable id (5.0+)
 }
 ```
 
@@ -106,22 +106,24 @@ Never pass raw values. `fieldData: { title: "x" }` is silently ignored — it mu
 { type: "boolean", value: boolean }
 { type: "date", value: string | null }              // ISO 8601, e.g. "2024-06-15T10:30:00Z"
 { type: "link", value: string | null }
-{ type: "image", value: string | null }             // URL
+{ type: "image", value: string | null, resolution?, alt? }  // URL; resolution 5.0+: "auto" | "lossless" | "small" | "medium" | "large" | "full"
 { type: "file", value: string | null }              // URL
 { type: "color", value: string | null }             // hex
 { type: "formattedText", value: string, contentType?: "html" }
 { type: "enum", value: string }                     // the case ID, not the display name
 { type: "collectionReference", value: string }      // item ID or slug
 { type: "multiCollectionReference", value: string[] }
-{ type: "array", value: ArrayItemInput[] }          // gallery: nested items with own fieldData
+{ type: "array", value: ArrayItemInput[] }          // the full list in order; items left out are removed, [] clears it
 ```
 
 ```typescript
 interface ArrayItemInput {
-    id: string
-    fieldData: Record<string, FieldDataEntryInput>
+    id: string                                      // required in managed collections; reuse it every sync
+    fieldData: Record<string, FieldDataEntryInput>  // keyed by nested field id; omitted fields are cleared
 }
 ```
+
+**Array fields since 5.0.0 (2026-09-08, breaking):** an array is a full CMS list field, not only a gallery. Nested fields can be `boolean`, `color`, `date`, `file`, `formattedText`, `image`, `link`, `number` or `string`; enums, references and arrays cannot be nested. In a managed collection, give every nested field and every array item a stable `id` and reuse it on each sync: a new id on an existing item loses its localized values. `ArrayField.fields` is `ArrayItemField[]`, so don't assume `fields[0]` is the image. Before 5.0 an array held a single image field. Field objects are frozen with readonly properties, so `{ ...field }` and `JSON.stringify(field)` now include the values.
 
 ### Default values for missing source fields
 
