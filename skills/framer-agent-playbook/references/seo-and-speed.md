@@ -45,9 +45,14 @@ instructions differ, follow the user.
   `server-timing` header. On a site of about 67 pages, most of them CMS detail pages, 31 to 50
   pages did after each of four publishes, branch previews included, and every page came back
   whole (`ssg-status;desc="optimized"`) on a later request, all of them within about four minutes.
-  After each publish, request every sitemap address, again every 30s while any comes back under
-  30KB, so a crawler or a link preview does not get the shell first. And load a page twice before
-  calling its meta tags wrong (2026-11-25 and 2026-11-27).
+  The shell matters only where strangers arrive: on a live site's production domain, a crawler
+  or a link preview can get it first. There, after a publish, or whenever the user asks, request
+  every sitemap address, again every 30s while any comes back under 30KB.
+  `sh scripts/warm-after-publish.sh https://<domain>` does it, from this skill's folder
+  ([the script](../scripts/warm-after-publish.sh)). It reads the `ssg-status` header and falls
+  back on the size, gives up after 10 rounds, and lists any page still a shell. Previews, staging
+  and experiments need none of this. And load a page twice before calling its meta tags wrong
+  (2026-11-25 and 2026-11-27; script 2026-12-11).
 
 ## Speed
 

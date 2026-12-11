@@ -100,6 +100,12 @@ Everything below was read from the connector's tools and docs, or tested on a sc
 - **`publish()` on a branch updates only its preview URL.** On main with staging on, `publish()`
   updates staging and only `deployToProduction(versionId)` reaches production; without staging,
   `publish()` on main goes live. Poll `status(versionId)` until it reads `ready`.
+- **Warming a live site is optional.** Pages Framer has not built yet answer their first request
+  with an empty shell. When a site with real visitors goes out to its production domain, or when
+  the user asks, [`scripts/warm-after-publish.sh`](../scripts/warm-after-publish.sh) requests
+  every page until none is a shell. Skip it for branch previews, staging, test projects and
+  explorations, where nobody else loads the pages
+  ([search and speed](seo-and-speed.md), 2026-12-11).
 - **`status().changes` on a branch does not list code files**: compare each file with your own copy
   before a merge (2026-11-27).
 

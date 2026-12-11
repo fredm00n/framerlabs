@@ -46,6 +46,7 @@ Workarounds and tricks for Framer.
 ## Changelog
 
 **2026-12-11**
+- framer-agent-playbook skill 1.7.0: ships `scripts/warm-after-publish.sh`, which requests every page in a site's sitemap right after a publish, and again every 30 seconds until none comes back as the empty shell Framer serves before it has built a page. It is optional: meant for a live site on its production domain, or when the user asks, and never needed for previews or experiments.
 - framer-plugins skill 1.7.0: now checked against `@framer/plugin` 5.2.0 (it was 4.0.1). Covers the publishing and branch APIs from 4.1, the CMS list fields that broke array field code in 5.0, drafting pages in 5.1, and the 5.2 localization option that keeps components inside formatted text through a translation round trip.
 
 **2026-12-09**
