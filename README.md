@@ -45,6 +45,9 @@ Workarounds and tricks for Framer.
 
 ## Changelog
 
+**2026-12-11**
+- framer-plugins skill 1.7.0: now checked against `@framer/plugin` 5.2.0 (it was 4.0.1). Covers the publishing and branch APIs from 4.1, the CMS list fields that broke array field code in 5.0, drafting pages in 5.1, and the 5.2 localization option that keeps components inside formatted text through a translation round trip.
+
 **2026-12-09**
 - framer-agent-playbook skill 1.6.0: written for Framer MCP, Framer's hosted connector, which works with any MCP client and needs no API key. A new connector reference covers sessions, programs and their results, branches, publishing and duplicating a project as a backup. The `@framer/agent` CLI notes move to one fallback reference, since Framer still supports the CLI and sends localization to it. Eleven CLI-era traps were re-tested through the connector: some are gone (the hover scale, ignored attributes, one move per call), some still hold (appear effects replay, aspect ratio needs a fixed size), and removing a collection now leaves its detail page behind.
 

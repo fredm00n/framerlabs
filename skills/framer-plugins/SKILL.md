@@ -9,8 +9,8 @@ user-invocable: true
 license: MIT
 metadata:
   author: fredm00n
-  version: 1.6.0
-  verifiedAgainst: "@framer/plugin@4.0.1"
+  version: 1.7.0
+  verifiedAgainst: "@framer/plugin@5.2.0"
 ---
 
 # Framer Plugin Development Guide
@@ -61,12 +61,23 @@ If something does:
 
 ## Quick Reference
 
-- **SDK package**: `@framer/plugin` (v4+, the Framer 3.0 release). Renamed from `framer-plugin`, which is now **deprecated** on npm — never use the old name.
+- **SDK package**: `@framer/plugin` (v4+, the Framer 3.0 release; current stable `5.2.0`, 2026-12-10). Renamed from `framer-plugin`, which is now **deprecated** on npm — never use the old name.
 - **Scaffolding**: `npm create framer-plugin@latest` (the `create-framer-plugin` scaffolder keeps its name and installs `@framer/plugin`)
 - **Build**: Vite + `vite-plugin-framer` (name unchanged; `framer-plugin-tools` `pack` CLI also unchanged)
 - **Base styles**: `import "@framer/plugin/framer.css"` (optional: `import "@framer/plugin/inter.css"` to load Inter alone)
 - **Core import**: `import { framer } from "@framer/plugin"`
 - **Dev workflow**: `npm run dev` → Framer → Developer Tools → Development Plugin
+
+## SDK v4.1 to v5.2 (Aug to Dec 2026)
+
+Checked against the npm typings and the official changelog (2026-12-11). Peer dependencies are unchanged since v4 (`react`/`react-dom` `^18.2.0`, `csstype ^3.1.1`), so a plugin pinned to `^4` keeps working and never pulls 5.x by itself.
+
+- **5.2.0 (2026-12-10) - localization.** `framer.listLocalizationGroups(options?)` is stable: an `AsyncIterable` that reads one group at a time, for large exports. It and `getLocalizationGroups()` take `{ includeComponents: true }`, which keeps a component placed in CMS formatted text as `<framer-component data-id="…"></framer-component>` in the source and localized values. Leave the element in the translation and Framer puts the component back. Without the option, those components are left out of the text you read, and a translation written back without the element drops the component. `setLocalizationData()` now reports that case in `valuesBySource.warnings` (`"missingComponents"`, with the component ids) instead of staying silent. Any plugin that round-trips formatted text through a translation service should pass the option.
+- **5.1.0 (2026-09-24) - draft pages.** `webPage.setAttributes({ draft: true | false })` drafts or undrafts a web page; `WebPageNode.draft` reads it. Draft pages are left out of publishing.
+- **5.0.0 (2026-09-08) - breaking, CMS array fields only.** Array fields went from a single image (gallery) to full CMS list fields: an array's nested fields can be boolean, color, date, file, formatted text, image, link, number or string (no enums, references or arrays inside an array). `ArrayField.fields` is now `ArrayItemField[]`, not a one-image tuple, so code that reads `fields[0]` as the image field breaks. In a managed collection every array item and every nested field needs a stable `id` of your choosing; reuse it on every sync, or localized values are lost when items move. Writing an array value replaces the whole list (`[]` clears it). Field objects are now frozen with readonly properties instead of getters, so spreading or serializing a field includes its values. Image field inputs take an optional `resolution` (`"auto" | "lossless" | "small" | "medium" | "large" | "full"`). A plugin that neither uses array fields nor spreads field objects should need no code change *(inferred from the changelog and typings)*. Detail: [cms-managed-collections.md](references/cms-managed-collections.md).
+- **4.1.0 (2026-08-04) - publishing and branches.** `framer.publish()` (on a branch it updates only that branch's deployment; on main it publishes to staging when staging is on, otherwise to production), `getDeployment(id)`, `subscribeToDeployment(cb)`, `getDeploymentIssues(id)`, `getUnpublishedPageChanges()`, `listDeployments(limit?)` and `deploy(deploymentId, domains?)`, which points custom domains at a published version, including a branch's. Branches: `getActiveBranch()`, `getBranch(id)` (`null` when the project has no branching, such as a plan without it), `getBranches()`, `createBranch()` (switches the editor to it), `subscribeToBranches()`, `subscribeToActiveBranch()`, and on `Branch`: `switch`, `join`, `leave`, `rename`, `delete`, `merge`, `getChanges`. Gate them like any write: `isAllowedTo("publish")`, `"deploy"`, `"createBranch"`, `"Branch.switch"`, `"Branch.delete"`, `"Branch.merge"`. Also new: `createdAt` / `updatedAt` on collection items, vector node classes (`PathNode`, `ShapeGroupNode`, `ShapeContainerNode`, `BooleanShapeNode`) and `Font.url`. `deploy()` changes what a live domain serves: confirm with the user first.
+
+The 5.x typings also carry many members marked `@internal` or `@alpha` for Framer's own agent and Automations (agent conversations, `runAutomation`, bandwidth queries, A/B test and comment triggers). They are reached only through the server API (`framer-api`) or not at all. Don't build a plugin on them.
 
 ## SDK v4 (2026-06-16) and the recent v3.x additions
 
