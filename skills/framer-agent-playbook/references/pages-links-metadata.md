@@ -69,7 +69,11 @@
   other fields alone. A search for links has to cover the layout template too: it is neither a
   `WebPageNode` nor a `ComponentNode` (2026-10-08). One reason to do it is a Framer affiliate tag:
   a partner link `framer.link/<tag>` redirects to `framer.com/?via=<tag>`, so append `?via=<tag>`
-  (or `&via=<tag>`) to every framer.com URL (2026-10-09).
+  (or `&via=<tag>`) to every framer.com URL (2026-10-09). Tell readers the links are tagged: Framer's
+  program runs on Dub, whose partner terms require a clear disclosure that you may earn a commission,
+  and Framer's trademark guidelines ask a Framer-related site for an "independent of Framer"
+  disclaimer. A footer line covers the whole site; a note next to a "try Framer" link is clearer
+  still (2026-12-12).
 - **A component instance's link control refuses a path that has no page yet** ("No page matches
   that path"). When a build adds several pages that link to each other, create every page first,
   then set the menu and footer links (2026-10-14).

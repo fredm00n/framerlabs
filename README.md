@@ -2,6 +2,8 @@
 
 A collection of resources for working with Framer.
 
+Framer Labs is independent of Framer and is not authorized by, endorsed by, sponsored by, affiliated with, or otherwise approved by Framer B.V.
+
 Questions, findings and help from other Framer builders: [join the Framer Labs Discord](https://discord.gg/5Kgznx7PN9).
 
 ## [Skills](skills/)
@@ -44,6 +46,9 @@ Workarounds and tricks for Framer.
 | [Overlay deep link from URL](hacks/Overlay%20deep%20link%20from%20URL.md) | Open a Framer overlay from a URL parameter via React fiber traversal |
 
 ## Changelog
+
+**2026-12-12**
+- framer-agent-playbook skill 1.7.1: the build checklist no longer hides the "Made in Framer" badge with code. The badge goes away by itself on a paid site plan or a custom domain, and hiding it with code on a free plan goes against Framer's terms. The note on affiliate tags now says to tell readers that links are tagged. The badge hack is removed from Hacks.
 
 **2026-12-11**
 - framer-agent-playbook skill 1.7.0: ships `scripts/warm-after-publish.sh`, which requests every page in a site's sitemap right after a publish, and again every 30 seconds until none comes back as the empty shell Framer serves before it has built a page. It is optional: meant for a live site on its production domain, or when the user asks, and never needed for previews or experiments.

@@ -153,10 +153,13 @@ applies first: branches, no tests in the file, merge or publish only when the us
 - [ ] Structured data where it helps (for a practice: `Physician` or `MedicalBusiness`, `sameAs`
       links to the client's profiles), through the page's custom code if needed.
 - [ ] Pitch previews are `noIndex` per page. Remove it at launch.
-- [ ] The "Made in Framer" badge hidden by adding
-      `<style>#__framer-badge-container { display: none !important; }</style>` to the site's custom
-      code. Framer's "Edit Content" button shows to every visitor on a framer.app
-      address only; on a custom domain only collaborators see it, and there is no switch for it.
+- [ ] The "Made in Framer" badge goes away by itself on a paid site plan or a custom domain, after a
+      republish (https://www.framer.com/help/articles/how-do-i-remove-the-made-in-framer-badge-from-my-website/).
+      Never hide it with CSS, a custom code snippet or a code override on a free plan: Framer's Terms
+      of Service bar removing its notices and labels (2.5), and a template that ships such a snippet
+      passes it to every remix (2026-12-12). Framer's "Edit Content" button shows to every visitor on
+      a framer.app address only; on a custom domain only collaborators see it, and there is no switch
+      for it.
 
 ## Launch
 

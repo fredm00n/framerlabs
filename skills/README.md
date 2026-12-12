@@ -2,6 +2,8 @@
 
 Agent skills that teach AI coding agents how to build Framer sites, components and plugins. Install these to get better AI assistance when working on Framer projects.
 
+Framer Labs is independent of Framer and is not authorized by, endorsed by, sponsored by, affiliated with, or otherwise approved by Framer B.V.
+
 ## Available Skills
 
 | Skill | Description |
