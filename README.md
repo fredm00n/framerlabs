@@ -47,6 +47,9 @@ Workarounds and tricks for Framer.
 
 ## Changelog
 
+**2026-12-17**
+- framer-agent-playbook skill 1.7.2: the main skill and the build checklist now say to file every component, code file and style in an Assets panel folder when it is made, so the panel's top level holds folders only. The Assets panel notes add that a code file made through the connector can get its entry at the top level, to be moved rather than added again.
+
 **2026-12-12**
 - framer-agent-playbook skill 1.7.1: the build checklist no longer hides the "Made in Framer" badge with code. The badge goes away by itself on a paid site plan or a custom domain, and hiding it with code on a free plan goes against Framer's terms. The note on affiliate tags now says to tell readers that links are tagged. The badge hack is removed from Hacks.
 
