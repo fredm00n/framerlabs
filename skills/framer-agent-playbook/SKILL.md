@@ -5,7 +5,7 @@ user-invocable: true
 license: MIT
 metadata:
   author: fredm00n
-  version: 1.7.1
+  version: 1.7.2
 ---
 
 # Framer Agent playbook
@@ -125,6 +125,10 @@ Full detail: [`references/destructive-operations.md`](references/destructive-ope
   `minHeight` or `height: 1fr` (dead space once a grid drops to one column).
 - **`getRect`, canvas screenshots and lint spacing warnings lie.** Verify on the published page,
   in a real browser.
+- **File every asset you create.** A component, code file, style or colour made through the
+  connector lands loose at the top of the Assets panel, or in no folder at all. In the same
+  program, move its reference into the matching folder, or insert one, and keep the panel's top
+  level to folders only: [`references/assets-panel.md`](references/assets-panel.md) (2026-12-17).
 - **Publish and merge only when the user asks.** `api.publishing.status()` names the target first:
   on a branch, `publish()` updates only its preview. Through the CLI, `publish` could be blocked by
   the agent's own permission checks; publish from the editor then.

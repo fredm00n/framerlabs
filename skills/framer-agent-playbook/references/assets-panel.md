@@ -17,6 +17,15 @@ What follows was read and written through the Framer connector (MCP) on a real c
   site and sat at the root under every folder. Assets created through the connector
   (`tree.insert` of a style, colour token and so on) also get no reference, so file each new one
   with a `VirtualReferenceNode` in the same script, or it lands loose at the root (2026-10-30).
+- **A code file made through the connector can get a reference at the root instead.** One did,
+  with the id `entity-ref-code-file-codeFile/<id>`, and showed loose under the folders. Look for
+  the new asset's reference before inserting one: if it exists, `tree.move` it into the folder; if
+  not, insert one. Then read the root's children back and check that only folders are left
+  (2026-12-17).
+- **Every new asset is filed when it is made, not in a clean-up later.** Use the site's existing
+  folders first, in their own order (often alphabetical); when nothing fits, add a subfolder
+  inside the matching folder, and ask the user before adding a folder at the top level. Leave
+  alone the folders Framer and outside libraries add for their components (2026-12-17).
 - **Framer's built-in sections can be moved into a folder.** Once everything is filed into custom
   folders, the old sections stay behind empty and crowd the root. `tree.move` each
   `asset-section-…` folder (and the library folders Framer adds for outside components) into one

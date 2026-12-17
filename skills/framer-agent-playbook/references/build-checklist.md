@@ -152,6 +152,9 @@ applies first: branches, no tests in the file, merge or publish only when the us
 - [ ] Cookie banner if any analytics or embeds set cookies in a jurisdiction that needs consent.
 - [ ] Structured data where it helps (for a practice: `Physician` or `MedicalBusiness`, `sameAs`
       links to the client's profiles), through the page's custom code if needed.
+- [ ] The Assets panel's top level holds folders only: every component, code file, style and
+      colour made during the build is filed in a folder ([`assets-panel.md`](assets-panel.md),
+      2026-12-17).
 - [ ] Pitch previews are `noIndex` per page. Remove it at launch.
 - [ ] The "Made in Framer" badge goes away by itself on a paid site plan or a custom domain, after a
       republish (https://www.framer.com/help/articles/how-do-i-remove-the-made-in-framer-badge-from-my-website/).
