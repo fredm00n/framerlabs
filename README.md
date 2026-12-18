@@ -47,6 +47,9 @@ Workarounds and tricks for Framer.
 
 ## Changelog
 
+**2026-12-18**
+- framer-agent-playbook skill 1.7.3: the build checklist no longer assumes an API key. The connector signs in with your Framer account, and a key matters only when the older CLI is used.
+
 **2026-12-17**
 - framer-agent-playbook skill 1.7.2: the main skill and the build checklist now say to file every component, code file and style in an Assets panel folder when it is made, so the panel's top level holds folders only. The Assets panel notes add that a code file made through the connector can get its entry at the top level, to be moved rather than added again.
 
