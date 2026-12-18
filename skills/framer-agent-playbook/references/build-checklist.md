@@ -8,7 +8,8 @@ Tick each line in the build's own notes, or write why it does not apply.
 
 ## Before building
 
-- [ ] The user named the Framer project. The API key stays in the session, never in the repo or memory.
+- [ ] The user named the Framer project. The connector signs in with their Framer account, so there is
+      no key to handle. A key the older CLI needs stays in the session, never in the repo or memory.
 - [ ] Nothing is deleted without the user's word (see [`destructive-operations.md`](destructive-operations.md)
       on irreversible deletes).
 - [ ] Every image's licence checked. **No CC BY-NC, no "in copyright"** on a client site: a
