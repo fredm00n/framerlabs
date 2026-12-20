@@ -47,6 +47,9 @@ Workarounds and tricks for Framer.
 
 ## Changelog
 
+**2026-12-20**
+- All three skills (framer-agent-playbook 1.7.4, framer-code-components-overrides 1.3.1, framer-plugins 1.7.1): a pull request your agent sends back here no longer carries lines that credit an AI tool, such as a co-author line in the commit or a "generated with" footer in the description. The agent reads the description back and removes any that its tools added.
+
 **2026-12-18**
 - framer-agent-playbook skill 1.7.3: the build checklist no longer assumes an API key. The connector signs in with your Framer account, and a key matters only when the older CLI is used.
 
