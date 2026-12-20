@@ -29,6 +29,8 @@ npx skills add fredm00n/framerlabs --skill framer-agent-playbook
 
 This installs the skill into your project's `.claude/skills/` folder.
 
+The repo also has `.claude/skills` and `.agents/skills` links to this folder, so an agent opened in a clone of the repo finds the three skills without an install.
+
 ### Updates and contributions
 
 Every skill checks this repo for a newer version once per session and uses the latest copy if yours is stale. One line per skill in your project's `CLAUDE.md` or `AGENTS.md` decides what else it may do:

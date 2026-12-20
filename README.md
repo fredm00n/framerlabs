@@ -48,6 +48,7 @@ Workarounds and tricks for Framer.
 ## Changelog
 
 **2026-12-20**
+- The repo now has `.claude/skills` and `.agents/skills` links to `skills/`, so an agent working in a clone of this repo finds the three skills without installing them. Nothing moved: installs and update checks work as before.
 - All three skills (framer-agent-playbook 1.7.4, framer-code-components-overrides 1.3.1, framer-plugins 1.7.1): a pull request your agent sends back here no longer carries lines that credit an AI tool, such as a co-author line in the commit or a "generated with" footer in the description. The agent reads the description back and removes any that its tools added.
 
 **2026-12-18**
