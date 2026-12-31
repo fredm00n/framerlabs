@@ -48,6 +48,7 @@ Workarounds and tricks for Framer.
 ## Changelog
 
 **2026-12-31**
+- framer-plugins skill 1.7.3: buttons are native `<button>` elements now, with `framer.css` imported into a CSS cascade layer so your own styles win, because review recommends them over `role="button"` divs. The marketplace reference gains what several review rounds taught about remote code: nothing from a third-party CDN in the plugin or on published sites, pinned or not. Also fixed: the list of newer SDK calls said none needs a permission check, but creating nodes and writing to collections do; three version comments; a stale "current stable 4.0.1"; and the listing disclosure line that still read as optional.
 - framer-plugins skill 1.7.2: the marketplace reference now says what an update looks like in practice. A clean update is approved with no email, the upload form takes a short note for the reviewer, and the dashboard refuses a zip it has already seen. A listing that leaves out an identifier the plugin sends to an outside service is now a rejection, not a suggestion.
 
 **2026-12-20**

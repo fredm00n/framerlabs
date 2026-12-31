@@ -160,7 +160,7 @@ if (!framer.isAllowedTo(...SYNC_METHODS)) {
 // In React components (reactive):
 import { useIsAllowedTo } from "@framer/plugin"
 const canSync = useIsAllowedTo(...SYNC_METHODS)
-<div role="button" aria-disabled={!canSync} onClick={canSync ? handleSync : undefined}>Sync</div>
+<button type="button" disabled={!canSync} onClick={handleSync}>Sync</button>
 ```
 
 `framer.isAllowedTo()` is **synchronous** — returns `boolean`, do NOT `await` it. "Get" methods (`getItemIds`, `getFields`, `getPluginData`) do not require permission checks.
