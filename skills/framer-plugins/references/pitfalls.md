@@ -4,13 +4,31 @@ Known gotchas discovered from official examples, Framer docs, and community expe
 
 ## UI & Styling
 
-### Framer overrides `<button>` styles
-Framer's built-in CSS has high specificity on `<button>` elements. Custom backgrounds and text colors get silently overridden, especially in light mode.
+### Framer styles `<button>` hard
+`framer.css` sets backgrounds on the `button` element (resting, `:hover`, `:focus`, per theme) plus `width`, `height: 30px`, `overflow: hidden`, `flex-shrink: 0`, `border-radius` and `outline: none`, at specificities that beat a single class. Custom backgrounds and text colors get silently overridden, especially in light mode.
 
-**Workarounds:**
-- Use `<div role="button" tabIndex={0}>` for custom-styled interactive elements
-- If you must use `<button>`, apply `!important` on `background` and `color`
-- Use high-specificity selectors: `.parent .child.active { background: red !important; }`
+**Use native buttons anyway.** Marketplace review recommends native `<button>` controls with keyboard and focus support over `role="button"` divs (seen 2026-08), and Enter, Space and `disabled` come free.
+
+**Fix: import `framer.css` into a cascade layer**, at the top of your own stylesheet and nowhere else, then reset the element:
+
+```css
+@import "@framer/plugin/framer.css" layer(framer);
+
+button {
+    appearance: none; background: none; border: 0; border-radius: 0; margin: 0; padding: 0;
+    width: auto; height: auto; overflow: visible; flex-shrink: 1;
+    font: inherit; color: inherit; text-align: inherit;
+}
+```
+
+Layered rules lose to unlayered ones at any specificity, so every rule of yours wins without `!important`. Three traps:
+- Remove `import "@framer/plugin/framer.css"` from `main.tsx`. A second, unlayered copy defeats the layering.
+- A layered declaration still applies wherever nothing unlayered sets that property, so the reset must re-declare everything `framer.css` sets on buttons (width, height, overflow, flex-shrink, border-radius). Missing one shows up as 30px-high clipped buttons.
+- Keep the reset on the bare `button` selector. `button.my-btn` (0,1,1) would beat single-class rules like `.my-btn-primary` (0,1,0) and strip their backgrounds.
+
+`framer.css`'s custom properties (`--framer-color-*`) still resolve: layers gate the cascade, not variable definitions. Give buttons a visible `:focus-visible` style of your own, since `framer.css` removes the outline.
+
+**Older workaround** (weaker for keyboard users, and what review recommended against): `<div role="button" tabIndex={0}>` with your own key handling, or `!important` on `background` and `color`.
 
 ### framer.css conflicts
 Importing `"@framer/plugin/framer.css"` provides Framer's base styles (fonts, colors, input styling), but can conflict with custom CSS. The import is optional but recommended for a native look. v4 (Framer 3.0) updated framer.css to the 3.0 styles (new Inter character alternates, selection colors, input element styles). New optional export: `import "@framer/plugin/inter.css"` loads Inter without framer.css.
@@ -239,7 +257,7 @@ Always call `framer.isAllowedTo()` at the start of sync operations. Without it, 
 ## Debugging Tips
 
 - **Toast debugging**: If you see "Invoking protected message type" toasts, you're missing a `framer.isAllowedTo()` check before the protected method call. Add the check and the toast goes away.
-- **Invisible button text**: If button text disappears in light mode, Framer is overriding your color. Add `color: #fff !important` or use `<div role="button">`.
+- **Invisible button text**: If button text disappears in light mode, Framer is overriding your color. Layer `framer.css` (see "Framer styles `<button>` hard" above), or as a quick fix add `color: #fff !important`.
 - **Plugin won't load**: Check `framer.json` for valid mode names and icon paths. Icons must exist in `public/`.
 - **Sync runs but nothing appears**: Check that `fieldData` values have the `{ type, value }` wrapper. Raw values are silently ignored.
 - **Items disappear after sync**: If you call `removeItems` with all IDs before `addItems`, there's a race condition window. Use the unsynced-items pattern instead.

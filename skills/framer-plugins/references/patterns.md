@@ -23,10 +23,10 @@ if (!framer.isAllowedTo(...METHODS)) {
 // Reactive (in React components):
 import { useIsAllowedTo } from "@framer/plugin"
 const canRun = useIsAllowedTo(...METHODS)
-<div role="button" aria-disabled={!canRun} onClick={canRun ? handleRun : undefined}>Run</div>
+<button type="button" disabled={!canRun} onClick={handleRun}>Run</button>
 ```
 
-`isAllowedTo` is synchronous — never `await` it. Use `<div role="button">` rather than `<button>` (Framer overrides button styling).
+`isAllowedTo` is synchronous — never `await` it. Use a native `<button>`; Framer's button styling is handled once in CSS (pitfalls.md, "Framer styles `<button>` hard").
 
 ---
 

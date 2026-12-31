@@ -9,7 +9,7 @@ user-invocable: true
 license: MIT
 metadata:
   author: fredm00n
-  version: 1.7.2
+  version: 1.7.3
   verifiedAgainst: "@framer/plugin@5.2.0"
 ---
 
@@ -81,9 +81,9 @@ The 5.x typings also carry many members marked `@internal` or `@alpha` for Frame
 
 ## SDK v4 (2026-06-16) and the recent v3.x additions
 
-**v4.0 itself is mostly the rename** (version attributions verified against the official changelog 2026-07-13). Shipped in v4: the package rename `framer-plugin` → `@framer/plugin` (current stable `4.0.1`; the old package is deprecated on npm; migration is a mechanical find-replace — no commonly-used API was removed; peerDeps `react`/`react-dom` `^18.2.0`, `csstype ^3.1.1`), a **restyled `framer.css`** (Framer 3.0 design: new Inter character alternates, selection colors, input element styles — **re-check custom input/selection styling after upgrading**; new `@framer/plugin/inter.css` export loads Inter alone), `WebPageNode.clone()` / `DesignPageNode.clone()`, an optional filter on `getLocalizationGroups()`, new frame/text link attributes, and `setParent` accepting `UnknownNode`.
+**v4.0 itself is mostly the rename** (version attributions verified against the official changelog 2026-07-13). Shipped in v4: the package rename `framer-plugin` → `@framer/plugin` (the old package is deprecated on npm; migration is a mechanical find-replace — no commonly-used API was removed; peerDeps `react`/`react-dom` `^18.2.0`, `csstype ^3.1.1`), a **restyled `framer.css`** (Framer 3.0 design: new Inter character alternates, selection colors, input element styles — **re-check custom input/selection styling after upgrading**; new `@framer/plugin/inter.css` export loads Inter alone), `WebPageNode.clone()` / `DesignPageNode.clone()`, an optional filter on `getLocalizationGroups()`, new frame/text link attributes, and `setParent` accepting `UnknownNode`.
 
-**Added during v3.x (2025 – early 2026) — newer than many published examples, none permission-gated:**
+**Added during v3.x (2025 – early 2026) — newer than many published examples.** The navigation, menu, code-file subscription and close-warning calls below aren't permission-gated. Creating or editing nodes and writing to collections is (`"createManagedCollection"`, `"Collection.addItems"`, `"Node.setAttributes"`), so gate those like any other write:
 - `framer.navigateTo(nodeId, opts?)` (3.7.0) — selects + zooms a node into view (`opts: { select?=true, zoom? }`). Instance forms: `node.navigateTo()`, `collectionItem.navigateTo()`, `codeFile.navigateTo()`. Ideal right after an insert/replace.
 - `framer.setMenu(items)` and `framer.showContextMenu(items, config)` (3.5.2) — global window-header menu + context menus anywhere in the plugin UI.
 - `framer.subscribeToOpenCodeFile(cb)` (3.7.0) — fires when the user opens/switches code files.
@@ -143,9 +143,9 @@ framer.notify(message, { variant?, durationMs?, button?: { text, onClick } })
 framer.setCloseWarning(message | false)  // warn before closing during sync
 framer.setBackgroundMessage(message)     // status while plugin runs hidden
 framer.setMenu([{ label, onAction, visible? }, { type: "separator" }])
-framer.showContextMenu(items, { location })        // context menu inside the plugin UI (3.0)
-framer.navigateTo(nodeId, { select?, zoom? })      // select + zoom a node into view (3.0; not gated)
-framer.subscribeToOpenCodeFile(callback)           // fires on code-file open/switch (3.0)
+framer.showContextMenu(items, { location })        // context menu inside the plugin UI (3.5.2)
+framer.navigateTo(nodeId, { select?, zoom? })      // select + zoom a node into view (3.7.0; not gated)
+framer.subscribeToOpenCodeFile(callback)           // fires on code-file open/switch (3.7.0)
 ```
 
 - `closePlugin` throws `FramerPluginClosedError` internally — always ignore in catch blocks
@@ -271,7 +271,7 @@ instance.setAttributes({ controls })  // rewrites property-control values in pla
 - Every code file is publicly hosted at `https://framer.com/m/{Name}-{hash}.js[@version]` — **no auth, even from private projects**. Unpinned URLs track the latest save instantly (no publish step); pinned URLs are immutable and survive file deletion.
 - `addComponentInstance({ url })` with another project's module URL works: the identifier becomes `module:{moduleId}/{version}/{Name}.js:{export}` (match on the `module:{moduleId}/` prefix), **no code file appears in the consumer project**, and source updates surface as a manual "Update" button on the instance.
 - `@framerDisableUnlink` (comment annotation above the component) blocks Edit Code/unlink on shared/hosted components. It cannot hide a *local* code file — those are always visible and editable in Assets > Code.
-- **Code-file imports (verified 2026-07):** bare npm specifiers resolve ONLY for `react`, `react-dom`, `framer`, `framer-motion`; version-suffixed specifiers (`react@18`) are rejected. Everything else enters via URL imports — pin them (e.g. `https://esm.sh/<pkg>@<version>?external=react,react-dom`, externalizing react so Framer's runtime supplies its own). The URL is kept verbatim in the compiled module, so version-pinned insertURLs freeze their dependency tree forever. **Silent-failure signature:** a code file whose `exports` stays `[]` while typecheck passes has an unsupported import — the build fails without an error surface.
+- **Code-file imports (verified 2026-07):** bare npm specifiers resolve ONLY for `react`, `react-dom`, `framer`, `framer-motion`; version-suffixed specifiers (`react@18`) are rejected. Everything else enters via URL imports — pin them (e.g. `https://esm.sh/<pkg>@<version>?external=react,react-dom`, externalizing react so Framer's runtime supplies its own). The URL is kept verbatim in the compiled module, so version-pinned insertURLs freeze their dependency tree forever. **Review risk:** a URL import from a third-party CDN is code that reaches published sites from outside Framer, and review has rejected that for one plugin, pinned or not, while passing another (marketplace.md, "Observed 2026-08 to 2026-09"). The route review asked for is to bundle or vendor the dependency into a Framer-hosted code file. **Silent-failure signature:** a code file whose `exports` stays `[]` while typecheck passes has an unsupported import — the build fails without an error surface.
 - **Don't trust `@framerIntrinsic` width/height on cross-project inserts (verified 2026-07):** `addComponentInstance({ url })` honors the annotation for only a subset of hosted modules, even with identical compiled metadata. If the inserted size matters, set it explicitly after insert: `node.setAttributes({ width: "600px", height: "400px" })`.
 
 ## Key Exports from "@framer/plugin"
@@ -300,9 +300,9 @@ For deeper information, see the companion files in this skill directory:
 
 **Always**
 1. Check the project's `CLAUDE.md` for project-specific overrides and decisions.
-2. Before building any new feature, check [marketplace.md](references/marketplace.md). The current official docs say plugins publish immediately with no review and frame the quality bar (English UI, light + dark mode, USD pricing, no ads, IP rules) as recommendations — but an automated post-publication code scan empirically enforces the security/permission subset within hours and can pull a live listing (verdict-tested 2026-07). Build to the recommendations as if they were requirements.
+2. Before building any new feature, check [marketplace.md](references/marketplace.md). The current official docs say plugins publish immediately with no review and frame the quality bar (English UI, light + dark mode, USD pricing, no ads, IP rules) as recommendations — but an automated post-publication review empirically enforces the security/permission subset, no code from third-party CDNs, and a listing that says what the plugin sends off-device, within hours, and can pull a live listing (verdict-tested 2026-07 to 2026-11). Build to the recommendations as if they were requirements.
 3. Import `"@framer/plugin/framer.css"` for native styling.
-4. Use `<div role="button">` instead of `<button>` to avoid Framer's CSS overrides.
+4. Use native `<button type="button">` controls (review recommends them over `role="button"` divs), and import `framer.css` into a CSS cascade layer so your own button styles win (pitfalls.md, "Framer styles `<button>` hard").
 5. Handle `FramerPluginClosedError` in catch blocks — ignore it silently.
 6. Call `showUI` in `useLayoutEffect` to avoid resize flicker.
 7. Check `framer.isAllowedTo()` (synchronous, returns `boolean`) ADJACENT to every protected (mutating) call, wrap the call in try/catch with user-facing failure copy, and disable the triggering UI via `useIsAllowedTo` — the marketplace reviewer checks all three per call site. Reads aren't gated, so don't add no-op guards on them. Ship original sources + sourcemaps in the zip (see marketplace.md).
