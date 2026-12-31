@@ -9,7 +9,7 @@ user-invocable: true
 license: MIT
 metadata:
   author: fredm00n
-  version: 1.7.1
+  version: 1.7.2
   verifiedAgainst: "@framer/plugin@5.2.0"
 ---
 

@@ -26,6 +26,12 @@ npm run pack          # Regenerate zip with new code
 ```
 Upload the new zip via the dashboard's **New Version** flow. Per the current docs you can upload new versions and edit plugin details at any time; expect the automated scan to re-run on new code. Metadata edits (description, images) apply instantly.
 
+What the update flow does in practice (seen first-hand on updates in 2026-11 and 2026-12):
+
+- **The upload form has a field for a note to the reviewer.** Keep it to one short paragraph: what changed in this version, plus one sentence on remote code, credentials, permissions or data sent off-device only when the version touches them. A paid plugin's test license key goes in the same field.
+- **A clean update is approved with no email.** The version goes live on upload and nothing arrives. A flag, or an approval with suggestions, comes by email within hours. A day without email means it passed.
+- **The dashboard refuses a zip it has already seen**: "This exact plugin has already been uploaded". It is almost always the previous version's `plugin.zip` picked by mistake. Check the file's size or date before uploading.
+
 ### Submission identity — manifest id and name (learned live 2026-07-08)
 
 - **The plugin's marketplace name comes from `framer.json`'s `name`, NOT the zip filename.** The New Plugin overlay has a display glitch showing the zip's filename in its "Name" field (Framer confirmed the bug) — don't rename the zip to compensate; upload `pack`'s default `plugin.zip`.
@@ -50,11 +56,13 @@ Publication is immediate; the scan verdict typically lands **within hours** (two
 > Consequence for users: anyone whose credential only exists in an old version's plugin data enters it again (keep a re-entry screen), unless your backend can find it on its own, which licenses usually allow (see pitfalls.md).
 >
 > **"Approved, with optional improvements"** is also a verdict: the plugin publishes and the email lists suggestions. Treat them as the next round's requirements. The ones seen so far:
-> - Say in the listing what license activation and checks send, and to which host (the license key, the Framer project ID, your backend's domain). A listing edit, so it needs no new version.
+> - Say in the listing what license activation and checks send, and to which host (the license key, the Framer project ID, your backend's domain). A listing edit, so it needs no new version. **This one became a rejection on 2026-11-23**, see below.
 > - Don't report success when a follow-up protected write failed: a sync whose metadata `setPluginData` failed must not end in a plain success message or a success `closePlugin` toast.
 > - Await plugin data writes behind a settings control and roll the control back when the write fails.
 > - Check the length of externally sourced strings (titles from a third-party API) before `setPluginData` (2kB per entry), and say clearly when a value can't be saved.
 > - Ask for confirmation before a sync removes CMS items, with a summary of what will go.
+
+> **Observed 2026-11-23 (an update rejected minutes after upload, with no code finding):** the plugin sent `framer.getCurrentUser().id` to its own backend for license checks, activation and gated inserts, and the listing did not say so. The fix was listing text only: a short "Data and privacy" paragraph naming each identifier sent off-device (account ID, project ID, license key), when it is sent, to which host, and what is stored. Then a new version, because the dashboard refuses the same zip twice. Check the live listing against what the plugin sends before every submission, not only when the code changes.
 
 ### Submission Statuses (Creator Dashboard)
 
@@ -154,7 +162,8 @@ Before submitting, verify:
 - [ ] All features work exactly as described
 - [ ] Include test accounts or license keys with the submission (if needed for review)
 - [ ] No `getPluginData` / `setPluginData` call touches a credential (API key, license key, token, activation id), old migrations included
-- [ ] Paid plugins: the listing says what license activation and checks send, and to which host
+- [ ] The listing names every identifier the plugin sends off-device (account ID, project ID, license key) and the host it goes to
+- [ ] The zip is this version's build, not the previous `plugin.zip`
 
 ---
 
